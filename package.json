@@ -1,0 +1,23 @@
+{
+  "name": "proxybox",
+  "version": "1.0.0",
+  "description": "Downloadable, self-hosted intercepting web security proxy in one browser UI.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/phase1.test.js"
+  },
+  "keywords": [
+    "security",
+    "proxy",
+    "http",
+    "https",
+    "mitm",
+    "bug-bounty"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-forge": "^1.3.1"
+  }
+}

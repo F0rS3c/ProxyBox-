@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProxyBox — Self-Hosted Intercepting Web Proxy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Slim Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark">PB</span>
+        <div class="brand-text">
+          <span class="brand-name">ProxyBox</span>
+          <span class="brand-sub" data-i18n="brandSub">Local Security Proxy</span>
+        </div>
+      </div>
+
+      <div class="live-status-pill" id="liveStatusPill">
+        <span class="status-dot" id="proxyStatusDot"></span>
+        <div class="status-meta">
+          <span class="status-label" id="proxyStatusText" data-i18n="statusChecking">Checking proxy…</span>
+          <span class="status-count mono" id="sessionCapturedCount">0 captured</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sections">
+        <a href="#band-01" class="nav-item active" data-band="band-01">
+          <span class="nav-num mono">01</span>
+          <span data-i18n="nav01">Proxy &amp; History</span>
+        </a>
+        <a href="#band-02" class="nav-item" data-band="band-02">
+          <span class="nav-num mono">02</span>
+          <span data-i18n="nav02">Intercept &amp; Repeater</span>
+        </a>
+        <a href="#band-03" class="nav-item" data-band="band-03">
+          <span class="nav-num mono">03</span>
+          <span data-i18n="nav03">Intruder</span>
+        </a>
+        <a href="#band-04" class="nav-item" data-band="band-04">
+          <span class="nav-num mono">04</span>
+          <span data-i18n="nav04">Scanner</span>
+        </a>
+        <a href="#band-05" class="nav-item" data-band="band-05">
+          <span class="nav-num mono">05</span>
+          <span data-i18n="nav05">Findings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="fr">FR</button>
+          <button type="button" class="lang-btn" data-lang="ar">AR</button>
+        </div>
+        <div class="bind-badge mono">127.0.0.1:8080</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero + Legal Disclaimer -->
+      <header class="hero-band">
+        <div class="aurora-bg" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="hero-eyebrow mono">PROXYBOX // PHASE 1 — CORE ENGINE</div>
+          <h1 class="hero-title" data-i18n="heroTitle">Your own intercepting proxy, in the browser.</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            Self-hosted Node.js HTTP/S MITM proxy. Zero external binaries, zero telemetry, localhost-only.
+          </p>
+          <div class="disclaimer-banner" role="alert">
+            <span class="disclaimer-badge mono" data-i18n="disclaimerTag">LEGAL NOTICE</span>
+            <p data-i18n="disclaimerText">
+              Only intercept and test traffic for sites you own or have permission to test. Intercepting someone else's traffic without permission is illegal. Respect the bug bounty program scope.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Band 01: Proxy & History -->
+      <section id="band-01" class="band reveal">
+        <div class="band-header">
+          <div class="aurora-strip" aria-hidden="true"></div>
+          <span class="band-num mono">01</span>
+          <div>
+            <h2 class="band-title" data-i18n="band01Title">Proxy, CA Setup, Scope &amp; HTTP History</h2>
+            <p class="band-desc" data-i18n="band01Desc">Configure your local root CA, define your strict scope allowlist, and inspect live decrypted traffic.</p>
+          </div>
+        </div>
+
+        <!-- Top Grid: Status + CA Setup + Scope -->
+        <div class="top-cards-grid">
+          <!-- Status Card -->
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="statusCardTitle">Proxy Status</h3>
+              <span class="pill pill-lime mono" id="proxyBadge">ONLINE</span>
+            </div>
+            <dl class="stat-list">
+              <div class="stat-row">
+                <dt data-i18n="proxyListen">Proxy Listener</dt>
+                <dd class="mono" id="statProxyAddr">127.0.0.1:8080</dd>
+              </div>
+              <div class="stat-row">
+                <dt data-i18n="caStatusLabel">Local Root CA</dt>
+                <dd class="mono" id="statCaState">—</dd>
+              </div>
+              <div class="stat-row">
+                <dt data-i18n="scopeCountLabel">Active Scope Hosts</dt>
+                <dd class="mono" id="statScopeCount">0</dd>
+              </div>
+              <div class="stat-row">
+                <dt data-i18n="capturedSessionLabel">Captured (Session / Stored)</dt>
+                <dd class="mono" id="statCapturedPair">0 / 0</dd>
+              </div>
+            </dl>
+          </article>
+
+          <!-- CA Setup Card -->
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="caCardTitle">Local Root CA Setup</h3>
+              <a href="/api/ca/download" class="btn btn-primary" data-i18n="downloadCaBtn">Download ca.crt</a>
+            </div>
+            <p class="ca-fingerprint mono" id="caFingerprint">SHA-256: —</p>
+            <div class="warning-box">
+              <strong data-i18n="caWarningTitle">Keep ./certs/ private:</strong>
+              <span data-i18n="caWarningText">Anyone holding ca.key can decrypt your traffic. Never commit or share it.</span>
+            </div>
+            <details class="install-steps">
+              <summary data-i18n="caStepsToggle">Windows Install Steps (Chrome &amp; Firefox)</summary>
+              <ol class="steps-list">
+                <li data-i18n="caStep1">Download proxybox-ca.crt using the button above.</li>
+                <li data-i18n="caStep2">Chrome / Edge (Windows): Settings → Privacy and security → Security → Manage certificates → Trusted Root Certification Authorities → Import.</li>
+                <li data-i18n="caStep3">Firefox: Settings → Privacy &amp; Security → Certificates → View Certificates → Authorities → Import, then trust for websites.</li>
+                <li data-i18n="caStep4">Set your browser or system HTTP/HTTPS proxy to 127.0.0.1:8080.</li>
+              </ol>
+            </details>
+            <div class="ca-test-row">
+              <button type="button" class="btn btn-secondary" id="testSetupBtn" data-i18n="testSetupBtn">Test my setup (example.com)</button>
+              <span class="test-result" id="testSetupResult"></span>
+            </div>
+          </article>
+
+          <!-- Scope Manager Card -->
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="scopeCardTitle">Scope Allowlist</h3>
+              <span class="pill pill-aqua mono" data-i18n="scopeStrictBadge">STRICT</span>
+            </div>
+            <p class="muted-note" data-i18n="scopeEmptyNote">
+              Default scope is empty. Out-of-scope hosts tunnel through untouched and are never decrypted or logged.
+            </p>
+            <form id="scopeForm" class="scope-form">
+              <input type="text" id="scopeInput" class="input mono" placeholder="example.com or *.target.com" autocomplete="off" required />
+              <button type="submit" class="btn btn-primary" data-i18n="addScopeBtn">Add</button>
+            </form>
+            <ul id="scopeList" class="scope-list"></ul>
+          </article>
+        </div>
+
+        <!-- HTTP History & Live Feed -->
+        <div class="panel-card history-panel">
+          <div class="history-toolbar">
+            <div class="toolbar-left">
+              <h3 data-i18n="historyTitle">HTTP History</h3>
+              <span class="pill pill-coral mono" id="liveFeedBadge">LIVE SSE</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="toggleFeedBtn" data-i18n="pauseFeed">Pause</button>
+            </div>
+            <div class="toolbar-filters">
+              <input type="search" id="filterSearch" class="input input-sm mono" placeholder="Filter…" />
+              <select id="filterMethod" class="input input-sm mono" aria-label="Method filter">
+                <option value="">ALL METHODS</option>
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+                <option value="OPTIONS">OPTIONS</option>
+              </select>
+              <select id="filterStatus" class="input input-sm mono" aria-label="Status filter">
+                <option value="">ALL STATUS</option>
+                <option value="2xx">2xx</option>
+                <option value="3xx">3xx</option>
+                <option value="4xx">4xx</option>
+                <option value="5xx">5xx</option>
+              </select>
+              <a href="/api/history/export/har" class="btn btn-secondary btn-sm" data-i18n="exportHarBtn">Export HAR</a>
+              <button type="button" class="btn btn-danger btn-sm" id="clearHistoryBtn" data-i18n="clearHistoryBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="history-table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colTime">Time</th>
+                  <th data-i18n="colMethod">Method</th>
+                  <th data-i18n="colHost">Host</th>
+                  <th data-i18n="colPath">Path</th>
+                  <th data-i18n="colStatus">Status</th>
+                  <th data-i18n="colSize">Size</th>
+                  <th data-i18n="colMime">MIME</th>
+                </tr>
+              </thead>
+              <tbody id="historyTbody">
+                <tr class="empty-row">
+                  <td colspan="7" data-i18n="historyEmpty">No captured requests yet. Add a host to Scope and browse through 127.0.0.1:8080.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Request / Response Viewer -->
+          <div class="viewer-panel" id="viewerPanel" hidden>
+            <div class="viewer-header">
+              <div class="viewer-title-group">
+                <span class="mono method-badge" id="viewerMethod">GET</span>
+                <span class="mono viewer-url" id="viewerUrl">https://example.com/</span>
+                <span class="mono viewer-source" id="viewerSource">live proxy capture</span>
+              </div>
+              <div class="viewer-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="sendToRepeaterBtn" data-i18n="sendToRepeater">Send to Repeater</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="sendToIntruderBtn" data-i18n="sendToIntruder">Send to Intruder</button>
+                <button type="button" class="btn btn-secondary btn-sm active-gated" id="scanFromViewerBtn" disabled data-i18n="scanThisBtn">Scan this request</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="copyCurlBtn" data-i18n="copyCurl">Copy cURL</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="copyRawBtn" data-i18n="copyRaw">Copy Raw HTTP</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="closeViewerBtn" aria-label="Close viewer">✕</button>
+              </div>
+            </div>
+
+            <div class="viewer-split">
+              <!-- Request Pane -->
+              <div class="viewer-pane">
+                <div class="pane-head">
+                  <span data-i18n="requestLabel">Request</span>
+                  <div class="tab-group" data-pane="req">
+                    <button type="button" class="tab-btn active" data-tab="pretty">Pretty</button>
+                    <button type="button" class="tab-btn" data-tab="raw">Raw</button>
+                  </div>
+                </div>
+                <pre class="code-box mono" id="reqViewerContent"></pre>
+              </div>
+
+              <!-- Response Pane -->
+              <div class="viewer-pane">
+                <div class="pane-head">
+                  <span data-i18n="responseLabel">Response</span>
+                  <div class="tab-group" data-pane="res">
+                    <button type="button" class="tab-btn active" data-tab="pretty">Pretty</button>
+                    <button type="button" class="tab-btn" data-tab="raw">Raw</button>
+                    <button type="button" class="tab-btn" data-tab="hex">Hex</button>
+                  </div>
+                </div>
+                <pre class="code-box mono" id="resViewerContent"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Sitemap & Match/Replace Grid -->
+        <div class="phase2-grid-two" style="margin-top: 20px;">
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="sitemapTitle">Sitemap</h3>
+              <button type="button" class="btn btn-ghost btn-sm" id="clearSitemapFilterBtn" data-i18n="showAllBtn">Show all</button>
+            </div>
+            <p class="muted-note" data-i18n="sitemapNote">Built automatically from captured traffic. Click any host or path to filter History.</p>
+            <div id="sitemapTree" class="sitemap-tree mono"></div>
+          </article>
+
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="matchReplaceTitle">Match &amp; Replace</h3>
+              <span class="pill pill-aqua mono">REGEX</span>
+            </div>
+            <form id="ruleForm" class="rule-form">
+              <select id="rulePhase" class="input input-sm mono">
+                <option value="request">Request</option>
+                <option value="response">Response</option>
+              </select>
+              <select id="ruleTarget" class="input input-sm mono">
+                <option value="headers">Headers</option>
+                <option value="body">Body</option>
+                <option value="url">URL</option>
+              </select>
+              <input type="text" id="rulePattern" class="input input-sm mono" placeholder="Regex pattern (e.g. User-Agent:.*)" required />
+              <input type="text" id="ruleReplacement" class="input input-sm mono" placeholder="Replacement" />
+              <button type="submit" class="btn btn-primary btn-sm" data-i18n="addRuleBtn">Add Rule</button>
+            </form>
+            <ul id="rulesList" class="scope-list" style="margin-top: 10px;"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- Band 02: Intercept & Repeater -->
+      <section id="band-02" class="band reveal">
+        <div class="band-header">
+          <div class="aurora-strip" aria-hidden="true"></div>
+          <span class="band-num mono">02</span>
+          <div>
+            <h2 class="band-title" data-i18n="nav02">Intercept &amp; Repeater</h2>
+            <p class="band-desc" data-i18n="phase2Stub">Hold, edit, forward or drop live requests, and replay/diff requests in multi-tab Repeater.</p>
+          </div>
+        </div>
+
+        <div class="permission-gate">
+          <label class="permission-label">
+            <input type="checkbox" class="perm-checkbox" id="permCheckBand02" />
+            <span data-i18n="permissionConfirm">I confirm I have permission to test this target and it is in scope.</span>
+          </label>
+        </div>
+
+        <div class="phase2-grid-two">
+          <!-- Intercept Card -->
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="interceptTitle">Intercept</h3>
+              <div class="toolbar-left">
+                <span class="pill pill-coral mono" id="interceptQueueBadge">0 waiting</span>
+                <button type="button" class="btn btn-secondary btn-sm active-gated" id="interceptToggleBtn" disabled>Intercept: OFF</button>
+              </div>
+            </div>
+            <label class="muted-note" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <input type="checkbox" id="interceptResponsesChk" />
+              <span data-i18n="interceptResLabel">Also intercept responses</span>
+            </label>
+            <div id="interceptEmpty" class="muted-note" data-i18n="interceptEmpty">No held requests in queue. Turn Intercept ON and browse a scoped host.</div>
+            <div id="interceptEditor" hidden>
+              <div class="intercept-meta-row">
+                <span class="pill pill-aqua mono" id="interceptKindBadge">REQUEST</span>
+                <input type="text" id="interceptMethod" class="input input-sm mono" style="width:90px" />
+                <input type="text" id="interceptPath" class="input input-sm mono" style="flex:1" />
+              </div>
+              <textarea id="interceptHeaders" class="input mono code-textarea" rows="5" placeholder="Headers"></textarea>
+              <textarea id="interceptBody" class="input mono code-textarea" rows="5" placeholder="Body"></textarea>
+              <div class="viewer-actions" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary btn-sm active-gated" id="interceptForwardBtn" disabled data-i18n="forwardBtn">Forward</button>
+                <button type="button" class="btn btn-danger btn-sm active-gated" id="interceptDropBtn" disabled data-i18n="dropBtn">Drop</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Repeater Card -->
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="repeaterTitle">Repeater</h3>
+              <div class="toolbar-left">
+                <button type="button" class="btn btn-ghost btn-sm" id="newRepeaterTabBtn">+ Tab</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="compareRepeaterBtn" data-i18n="compareBtn">Compare</button>
+                <button type="button" class="btn btn-primary btn-sm active-gated" id="repeaterSendBtn" disabled data-i18n="sendBtn">Send</button>
+              </div>
+            </div>
+            <div id="repeaterTabsBar" class="repeater-tabs"></div>
+            <div class="repeater-target-row">
+              <select id="repProtocol" class="input input-sm mono" style="width:88px">
+                <option value="https">https</option>
+                <option value="http">http</option>
+              </select>
+              <input type="text" id="repHost" class="input input-sm mono" value="example.com" style="flex:1" />
+              <input type="number" id="repPort" class="input input-sm mono" value="443" style="width:76px" />
+            </div>
+            <div class="repeater-target-row" style="margin-top:6px;">
+              <input type="text" id="repMethod" class="input input-sm mono" value="GET" style="width:88px" />
+              <input type="text" id="repPath" class="input input-sm mono" value="/" style="flex:1" />
+            </div>
+            <textarea id="repHeaders" class="input mono code-textarea" rows="4" placeholder="Host: example.com"></textarea>
+            <textarea id="repBody" class="input mono code-textarea" rows="3" placeholder="Request body"></textarea>
+            <div class="repeater-res-meta mono" id="repResMeta">No response yet</div>
+            <pre class="code-box mono" id="repResBox" style="max-height:200px;background:var(--bg-ink);border:1px solid var(--border-hairline);border-radius:8px;"></pre>
+          </article>
+        </div>
+
+        <!-- Repeater Compare Diff Panel -->
+        <div class="panel-card" id="repeaterDiffPanel" hidden style="margin-top:16px;">
+          <div class="card-head">
+            <h3 data-i18n="compareTitle">Repeater Response Diff</h3>
+            <div class="toolbar-left">
+              <select id="diffTabA" class="input input-sm mono"></select>
+              <span class="mono">vs</span>
+              <select id="diffTabB" class="input input-sm mono"></select>
+              <button type="button" class="btn btn-ghost btn-sm" id="closeDiffBtn">✕</button>
+            </div>
+          </div>
+          <div class="viewer-split">
+            <pre class="code-box mono" id="diffOutA"></pre>
+            <pre class="code-box mono" id="diffOutB"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Band 03: Intruder -->
+      <section id="band-03" class="band reveal">
+        <div class="band-header">
+          <div class="aurora-strip" aria-hidden="true"></div>
+          <span class="band-num mono">03</span>
+          <div>
+            <h2 class="band-title" data-i18n="nav03">Intruder</h2>
+            <p class="band-desc" data-i18n="phase2IntruderStub">Sniper payload fuzzer with §...§ markers, configurable 300ms+ delay, and baseline diff highlighting.</p>
+          </div>
+        </div>
+
+        <div class="permission-gate">
+          <label class="permission-label">
+            <input type="checkbox" class="perm-checkbox" id="permCheckBand03" />
+            <span data-i18n="permissionConfirm">I confirm I have permission to test this target and it is in scope.</span>
+          </label>
+        </div>
+
+        <div class="panel-card">
+          <div class="repeater-target-row">
+            <select id="intProtocol" class="input input-sm mono" style="width:88px">
+              <option value="https">https</option>
+              <option value="http">http</option>
+            </select>
+            <input type="text" id="intHost" class="input input-sm mono" value="example.com" style="flex:1" />
+            <input type="number" id="intPort" class="input input-sm mono" value="443" style="width:76px" />
+            <select id="intPayloadList" class="input input-sm mono">
+              <option value="numbers-20">Numbers 1–20</option>
+              <option value="numbers-100">Numbers 1–100</option>
+              <option value="common-strings">Common Strings</option>
+              <option value="sqli-canary">SQLi Canary</option>
+              <option value="xss-canary">XSS Canary</option>
+              <option value="custom">Custom (one per line)</option>
+            </select>
+            <input type="number" id="intDelayMs" class="input input-sm mono" value="300" min="50" max="10000" title="Delay ms" style="width:90px" />
+            <button type="button" class="btn btn-secondary btn-sm" id="intMarkBtn">Wrap §…§</button>
+            <button type="button" class="btn btn-primary btn-sm active-gated" id="intStartBtn" disabled data-i18n="startAttackBtn">Start Sniper</button>
+            <button type="button" class="btn btn-danger btn-sm" id="intStopBtn" hidden>Stop</button>
+          </div>
+
+          <textarea id="intTemplate" class="input mono code-textarea" rows="6" style="margin-top:10px;">GET /?id=§1§ HTTP/1.1
+Host: example.com</textarea>
+          <textarea id="intCustomPayloads" class="input mono code-textarea" rows="3" hidden style="margin-top:8px;" placeholder="Custom payloads, one per line"></textarea>
+
+          <div class="intruder-status mono" id="intStatusBar">Ready. Mark positions with §value§.</div>
+
+          <div class="history-table-wrap" style="margin-top:10px;max-height:260px;">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Pos</th>
+                  <th>Payload</th>
+                  <th>Status</th>
+                  <th>Length</th>
+                  <th>Time (ms)</th>
+                </tr>
+              </thead>
+              <tbody id="intResultsTbody">
+                <tr class="empty-row"><td colspan="6">No Intruder results yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="code-box mono" id="intDetailBox" hidden style="margin-top:10px;background:var(--bg-ink);border:1px solid var(--border-hairline);border-radius:8px;"></pre>
+        </div>
+      </section>
+
+      <!-- Band 04: Scanner -->
+      <section id="band-04" class="band reveal">
+        <div class="band-header">
+          <div class="aurora-strip" aria-hidden="true"></div>
+          <span class="band-num mono">04</span>
+          <div>
+            <h2 class="band-title" data-i18n="nav04">Scanner</h2>
+            <p class="band-desc" data-i18n="phase3ScannerStub">BountyBox-compatible JSON template engine against captured requests.</p>
+          </div>
+        </div>
+
+        <div class="permission-gate">
+          <label class="permission-label">
+            <input type="checkbox" class="perm-checkbox" id="permCheckBand04" />
+            <span data-i18n="permissionConfirm">I confirm I have permission to test this target and it is in scope.</span>
+          </label>
+        </div>
+
+        <div class="panel-card">
+          <div class="repeater-target-row">
+            <select id="scanEntrySelect" class="input input-sm mono" style="flex:1"></select>
+            <span class="pill pill-aqua mono" id="templatesCountBadge">20 templates</span>
+            <button type="button" class="btn btn-primary btn-sm active-gated" id="runScanBtn" disabled data-i18n="scanThisBtn">Scan this request</button>
+          </div>
+          <div class="intruder-status mono" id="scanStatusText">Select a captured request and click Scan.</div>
+          <div id="scanResultsList" class="findings-list" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- Band 05: Findings, WebSockets & Notes -->
+      <section id="band-05" class="band reveal">
+        <div class="band-header">
+          <div class="aurora-strip" aria-hidden="true"></div>
+          <span class="band-num mono">05</span>
+          <div>
+            <h2 class="band-title" data-i18n="nav05">Findings</h2>
+            <p class="band-desc" data-i18n="phase3FindingsStub">Passive security checks, template findings, WebSocket message capture, host notes, and report exports.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="history-toolbar" style="padding:0 0 14px;border-bottom:1px solid var(--border-hairline);">
+            <div class="toolbar-left">
+              <h3 data-i18n="findingsTitle">All Findings (Passive &amp; Scanner)</h3>
+              <span class="pill pill-coral mono" id="findingsCountBadge">0</span>
+            </div>
+            <div class="toolbar-filters">
+              <select id="findingsSeverityFilter" class="input input-sm mono">
+                <option value="">ALL SEVERITIES</option>
+                <option value="critical">CRITICAL</option>
+                <option value="high">HIGH</option>
+                <option value="medium">MEDIUM</option>
+                <option value="low">LOW</option>
+                <option value="info">INFO</option>
+              </select>
+              <a href="/api/findings/export/json" class="btn btn-secondary btn-sm" data-i18n="exportJsonBtn">Export JSON</a>
+              <a href="/api/findings/export/markdown" class="btn btn-secondary btn-sm" data-i18n="exportMdBtn">Export Markdown</a>
+              <button type="button" class="btn btn-danger btn-sm" id="clearFindingsBtn" data-i18n="clearHistoryBtn">Clear</button>
+            </div>
+          </div>
+          <div id="findingsList" class="findings-list" style="margin-top:14px;"></div>
+          <div style="margin-top:12px;display:flex;justify-content:center;">
+            <button type="button" class="btn btn-secondary btn-sm" id="loadMoreFindingsBtn" hidden>Load more</button>
+          </div>
+        </div>
+
+        <div class="phase2-grid-two" style="margin-top:20px;">
+          <!-- WebSocket Capture -->
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="wsTitle">WebSocket Capture</h3>
+              <button type="button" class="btn btn-ghost btn-sm" id="clearWsBtn" data-i18n="clearHistoryBtn">Clear</button>
+            </div>
+            <div id="wsMessagesList" class="findings-list" style="max-height:300px;overflow-y:auto;"></div>
+          </article>
+
+          <!-- Host Notes -->
+          <article class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="notesTitle">Host Notes (Markdown)</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="saveNoteBtn" data-i18n="saveNoteBtn">Save Note</button>
+            </div>
+            <input type="text" id="noteHostInput" class="input input-sm mono" value="example.com" style="width:100%;margin-bottom:8px;" />
+            <textarea id="noteMarkdownInput" class="input mono code-textarea" rows="6" placeholder="Write markdown notes for this host (included in Markdown export)…"></textarea>
+            <div id="savedNotesList" class="findings-list" style="margin-top:12px;max-height:180px;overflow-y:auto;"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="footer-top">
+          <div>
+            <strong class="mono">ProxyBox</strong> <span class="muted">© 2026</span>
+          </div>
+          <div class="footer-links">
+            <a href="#band-01" data-i18n="nav01">Proxy &amp; History</a>
+            <a href="#band-02" data-i18n="nav02">Intercept &amp; Repeater</a>
+            <a href="#band-03" data-i18n="nav03">Intruder</a>
+            <a href="#band-04" data-i18n="nav04">Scanner</a>
+            <a href="#band-05" data-i18n="nav05">Findings</a>
+          </div>
+        </div>
+        <p class="footer-disclaimer" data-i18n="disclaimerText">
+          Only intercept and test traffic for sites you own or have permission to test. Intercepting someone else's traffic without permission is illegal. Respect the bug bounty program scope.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
