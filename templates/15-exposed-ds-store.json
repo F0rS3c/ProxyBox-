@@ -1,0 +1,12 @@
+{
+  "id": "exposed-ds-store",
+  "name": "Exposed .DS_Store File",
+  "severity": "low",
+  "method": "GET",
+  "path": "/.DS_Store",
+  "matchers": {
+    "status": [200],
+    "bodyContains": ["Bud1"]
+  },
+  "description": "Checks whether macOS .DS_Store metadata is exposed."
+}

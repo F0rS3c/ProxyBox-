@@ -1,0 +1,12 @@
+{
+  "id": "missing-hsts",
+  "name": "Missing Strict-Transport-Security Header",
+  "severity": "low",
+  "method": "GET",
+  "path": "{{REQUEST_PATH}}",
+  "matchers": {
+    "status": [200],
+    "headerMissing": ["strict-transport-security"]
+  },
+  "description": "Checks if the response lacks an HSTS header."
+}

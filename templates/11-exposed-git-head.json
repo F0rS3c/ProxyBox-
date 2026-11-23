@@ -1,0 +1,12 @@
+{
+  "id": "exposed-git-head",
+  "name": "Exposed .git/HEAD File",
+  "severity": "high",
+  "method": "GET",
+  "path": "/.git/HEAD",
+  "matchers": {
+    "status": [200],
+    "bodyContains": ["ref: refs/"]
+  },
+  "description": "Checks whether /.git/HEAD is publicly accessible."
+}

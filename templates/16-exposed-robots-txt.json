@@ -1,0 +1,12 @@
+{
+  "id": "exposed-robots-txt",
+  "name": "robots.txt Disallow Entries",
+  "severity": "info",
+  "method": "GET",
+  "path": "/robots.txt",
+  "matchers": {
+    "status": [200],
+    "bodyRegex": ["Disallow:\\s*/"]
+  },
+  "description": "Checks for Disallow paths in /robots.txt."
+}

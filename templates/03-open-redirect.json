@@ -1,0 +1,16 @@
+{
+  "id": "open-redirect-probe",
+  "name": "Open Redirect Probe",
+  "severity": "medium",
+  "method": "GET",
+  "probeType": "param",
+  "payload": "https://example.org/pbx-redirect",
+  "path": "{{REQUEST_PATH}}",
+  "matchers": {
+    "status": [301, 302, 303, 307, 308],
+    "headerContains": {
+      "location": "https://example.org/pbx-redirect"
+    }
+  },
+  "description": "Checks if parameters redirect to an external canary URL via the Location header."
+}

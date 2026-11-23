@@ -1,0 +1,12 @@
+{
+  "id": "missing-x-content-type-options",
+  "name": "Missing X-Content-Type-Options Header",
+  "severity": "info",
+  "method": "GET",
+  "path": "{{REQUEST_PATH}}",
+  "matchers": {
+    "status": [200],
+    "headerMissing": ["x-content-type-options"]
+  },
+  "description": "Checks if the response lacks X-Content-Type-Options: nosniff."
+}

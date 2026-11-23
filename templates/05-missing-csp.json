@@ -1,0 +1,12 @@
+{
+  "id": "missing-csp",
+  "name": "Missing Content-Security-Policy Header",
+  "severity": "low",
+  "method": "GET",
+  "path": "{{REQUEST_PATH}}",
+  "matchers": {
+    "status": [200],
+    "headerMissing": ["content-security-policy"]
+  },
+  "description": "Checks if the response lacks a Content-Security-Policy header."
+}

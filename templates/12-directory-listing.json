@@ -1,0 +1,12 @@
+{
+  "id": "directory-listing",
+  "name": "Directory Listing Enabled",
+  "severity": "medium",
+  "method": "GET",
+  "path": "{{REQUEST_PATH}}",
+  "matchers": {
+    "status": [200],
+    "bodyRegex": ["Index of /", "<title>Directory listing for"]
+  },
+  "description": "Checks whether the web server exposes a directory index listing."
+}

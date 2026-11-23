@@ -1,0 +1,23 @@
+{
+  "id": "sqli-error-probe",
+  "name": "SQL Injection Error-Based Probe",
+  "severity": "high",
+  "method": "GET",
+  "probeType": "param",
+  "payload": "'",
+  "path": "{{REQUEST_PATH}}",
+  "matchers": {
+    "bodyRegex": [
+      "SQL syntax.*MySQL",
+      "Warning.*mysql_",
+      "Unclosed quotation mark",
+      "Microsoft OLE DB Provider",
+      "ODBC.*Driver",
+      "PostgreSQL.*ERROR",
+      "ORA-[0-9]{4,5}",
+      "SQLite/JDBCDriver",
+      "SQLSTATE\\["
+    ]
+  },
+  "description": "Appends a single quote to parameters and checks for database error messages in the response."
+}

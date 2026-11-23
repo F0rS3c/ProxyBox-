@@ -1,0 +1,12 @@
+{
+  "id": "missing-x-frame-options",
+  "name": "Missing X-Frame-Options Header",
+  "severity": "low",
+  "method": "GET",
+  "path": "{{REQUEST_PATH}}",
+  "matchers": {
+    "status": [200],
+    "headerMissing": ["x-frame-options"]
+  },
+  "description": "Checks if the response lacks an X-Frame-Options clickjacking protection header."
+}

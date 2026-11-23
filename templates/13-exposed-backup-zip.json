@@ -1,0 +1,14 @@
+{
+  "id": "exposed-backup-zip",
+  "name": "Exposed Backup Archive (backup.zip)",
+  "severity": "high",
+  "method": "HEAD",
+  "path": "/backup.zip",
+  "matchers": {
+    "status": [200],
+    "headerContains": {
+      "content-type": "zip"
+    }
+  },
+  "description": "Checks whether /backup.zip is downloadable."
+}

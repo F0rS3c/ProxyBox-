@@ -1,0 +1,12 @@
+{
+  "id": "exposed-env-file",
+  "name": "Exposed .env Configuration File",
+  "severity": "critical",
+  "method": "GET",
+  "path": "/.env",
+  "matchers": {
+    "status": [200],
+    "bodyRegex": ["^[A-Z0-9_]+="]
+  },
+  "description": "Checks whether /.env is publicly accessible."
+}

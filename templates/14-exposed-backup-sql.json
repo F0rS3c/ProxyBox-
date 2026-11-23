@@ -1,0 +1,12 @@
+{
+  "id": "exposed-backup-sql",
+  "name": "Exposed SQL Dump (backup.sql)",
+  "severity": "critical",
+  "method": "GET",
+  "path": "/backup.sql",
+  "matchers": {
+    "status": [200],
+    "bodyRegex": ["CREATE TABLE", "INSERT INTO"]
+  },
+  "description": "Checks whether /backup.sql is publicly accessible."
+}

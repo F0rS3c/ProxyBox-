@@ -1,0 +1,12 @@
+{
+  "id": "exposed-phpinfo",
+  "name": "Exposed phpinfo() Diagnostics",
+  "severity": "medium",
+  "method": "GET",
+  "path": "/phpinfo.php",
+  "matchers": {
+    "status": [200],
+    "bodyContains": ["PHP Version", "phpinfo()"]
+  },
+  "description": "Checks whether /phpinfo.php is exposed."
+}

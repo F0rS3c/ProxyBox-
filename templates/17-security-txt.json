@@ -1,0 +1,12 @@
+{
+  "id": "exposed-security-txt",
+  "name": "security.txt Present",
+  "severity": "info",
+  "method": "GET",
+  "path": "/.well-known/security.txt",
+  "matchers": {
+    "status": [200],
+    "bodyRegex": ["Contact:"]
+  },
+  "description": "Checks whether /.well-known/security.txt is published."
+}

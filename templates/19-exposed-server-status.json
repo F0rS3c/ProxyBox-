@@ -1,0 +1,12 @@
+{
+  "id": "exposed-server-status",
+  "name": "Exposed Apache Server Status",
+  "severity": "medium",
+  "method": "GET",
+  "path": "/server-status",
+  "matchers": {
+    "status": [200],
+    "bodyContains": ["Apache Server Status"]
+  },
+  "description": "Checks whether /server-status is publicly accessible."
+}

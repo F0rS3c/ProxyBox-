@@ -1,0 +1,14 @@
+{
+  "id": "reflected-xss-canary",
+  "name": "Reflected Input Canary (XSS Probe)",
+  "severity": "medium",
+  "method": "GET",
+  "probeType": "param",
+  "payload": "pbx_canary_9482",
+  "path": "{{REQUEST_PATH}}",
+  "matchers": {
+    "status": [200, 201, 202, 500],
+    "bodyContains": ["{{PAYLOAD}}"]
+  },
+  "description": "Sends a harmless canary token in query parameters and checks if it is reflected unencoded in the response body."
+}
