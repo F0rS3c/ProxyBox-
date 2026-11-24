@@ -222,6 +222,7 @@ function createProxyServer({ port = 8080, host = '127.0.0.1', onHistory, onFindi
 
         if (!shouldBufferForIntercept && !res.destroyed && !res.writableEnded) {
           res.writeHead(upstreamRes.statusCode || 502, upstreamRes.statusMessage, upstreamRes.headers);
+          if (typeof res.flushHeaders === 'function') res.flushHeaders();
         }
 
         upstreamRes.on('data', (chunk) => {
