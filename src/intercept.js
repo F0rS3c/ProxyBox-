@@ -16,6 +16,13 @@ function createInterceptManager({ onQueueChange } = {}) {
     if (typeof nextInterceptResponses === 'boolean') {
       interceptResponses = nextInterceptResponses;
     }
+    // If turned off while items are waiting, auto-forward all pending items
+    if (!enabled) {
+      while (queue.length > 0) {
+        const item = queue.shift();
+        item.resolve({ action: 'forward', data: item.payload });
+      }
+    }
     notify();
     return getStatus();
   }

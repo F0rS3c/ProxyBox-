@@ -32,6 +32,12 @@ function sendHttpRequest({ protocol = 'https', host, port, method = 'GET', path 
       if (lower === 'content-length' || lower === 'proxy-connection') continue;
       cleanHeaders[k] = v;
     }
+    if (!Object.keys(cleanHeaders).some((k) => k.toLowerCase() === 'host')) {
+      cleanHeaders.host = targetPort === (isHttps ? 443 : 80) ? host : `${host}:${targetPort}`;
+    }
+    if (bodyBuf.length > 0) {
+      cleanHeaders['content-length'] = String(bodyBuf.length);
+    }
 
     const startedAt = Date.now();
     const options = {
