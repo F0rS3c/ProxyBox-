@@ -453,6 +453,12 @@ function createProxyServer({ port = 8080, host = '127.0.0.1', onHistory, onFindi
 
     const upstreamSocket = transport.connect(connectOpts, () => {
       const forwardHeaders = sanitizeHeadersForUpstream(req.headers);
+      // Disable permessage-deflate so captured frames remain uncompressed UTF-8 text
+      for (const k of Object.keys(forwardHeaders)) {
+        if (k.toLowerCase() === 'sec-websocket-extensions') {
+          delete forwardHeaders[k];
+        }
+      }
 
       let rawReq = `${req.method} ${req.url} HTTP/${req.httpVersion}\r\n`;
       for (const [k, v] of Object.entries(forwardHeaders)) {
@@ -521,6 +527,34 @@ function createProxyServer({ port = 8080, host = '127.0.0.1', onHistory, onFindi
             }
           }
 
+          recordCapture({
+            id: crypto.randomUUID(),
+            timestamp: new Date().toISOString(),
+            source: 'live proxy capture',
+            protocol: wsProto,
+            method: req.method || 'GET',
+            host: targetHost,
+            port: targetPort,
+            path: req.url || '/',
+            url: wsUrl,
+            status: statusCode,
+            statusMessage: statusMsg,
+            mime: 'websocket',
+            size: 0,
+            durationMs: Date.now() - startedAt,
+            request: {
+              headers: forwardHeaders,
+              body: '',
+              bodyBase64: '',
+              truncated: false
+            },
+            response: {
+              headers: resHeaders,
+              body: '',
+              bodyBase64: '',
+              truncated: false
+            }
+          }, { skipPassive: true });
 
           if (leftover.length > 0 && serverDecoder) {
             serverDecoder(leftover);
