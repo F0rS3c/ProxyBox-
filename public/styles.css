@@ -1170,6 +1170,79 @@ tr.diff-row {
   }
 }
 
+@media (max-width: 640px) {
+  .history-table-wrap {
+    overflow-x: visible;
+    max-height: none;
+  }
+  .history-table,
+  .history-table thead,
+  .history-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .history-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--bg-graphite);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .history-table thead th {
+    position: static;
+    padding: 2px 6px;
+    border-bottom: none;
+    font-size: 0.72rem;
+    background: transparent;
+  }
+  .history-table tbody tr:not(.empty-row) {
+    display: block;
+    width: calc(100% - 16px);
+    margin: 8px;
+    padding: 10px 12px;
+    background: var(--bg-graphite);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+  }
+  .history-table tbody tr.selected:not(.empty-row) {
+    border-color: var(--accent-coral);
+  }
+  .history-table tbody tr:not(.empty-row) td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    text-align: end;
+  }
+  .history-table tbody tr:not(.empty-row) td:last-child {
+    border-bottom: none;
+  }
+  .history-table tbody tr:not(.empty-row) td::before {
+    content: attr(data-label);
+    color: var(--text-mist);
+    font-weight: 600;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+    text-align: start;
+  }
+  .history-table tbody tr.empty-row,
+  .history-table tbody tr.empty-row td {
+    display: block;
+    width: 100%;
+    max-width: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
