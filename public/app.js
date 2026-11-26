@@ -1205,7 +1205,13 @@
       if (els.loadMoreFindingsBtn) els.loadMoreFindingsBtn.hidden = true;
       return;
     }
-    els.findingsList.innerHTML = filtered.map(renderFindingCard).join('');
+    const visible = filtered.slice(0, state.findingsLimit);
+    els.findingsList.innerHTML = visible.map(renderFindingCard).join('');
+    if (els.loadMoreFindingsBtn) {
+      const remaining = filtered.length - visible.length;
+      els.loadMoreFindingsBtn.hidden = remaining <= 0;
+      els.loadMoreFindingsBtn.textContent = `Load more (${visible.length}/${filtered.length})`;
+    }
   }
 
   if (els.loadMoreFindingsBtn) {

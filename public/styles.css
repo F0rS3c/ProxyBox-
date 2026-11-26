@@ -1111,6 +1111,65 @@ tr.diff-row {
   }
 }
 
+/* Responsive (390px mobile unclipped) */
+@media (max-width: 1024px) {
+  .top-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .viewer-split {
+    grid-template-columns: 1fr;
+  }
+  .viewer-pane {
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 4px;
+    gap: 6px;
+  }
+  .nav-item {
+    white-space: nowrap;
+  }
+  .hero-band,
+  .band,
+  .site-footer {
+    padding: 20px 16px;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .rule-form input.input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .card-head .toolbar-left {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-inline-end: 4px;
+  }
+  .repeater-target-row .input {
+    max-width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
