@@ -1,0 +1,11 @@
+node_modules/
+certs/
+data/
+.env
+*.log
+.DS_Store
+Thumbs.db
+.gemini/
+proxybox-findings*.json
+proxybox-history*.har
+proxybox-report*.md
